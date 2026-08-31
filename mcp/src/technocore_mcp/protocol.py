@@ -370,7 +370,15 @@ class Server:
         """
         stdin = stdin or sys.stdin
         stdout = stdout or sys.stdout
+        
+        # 10 MB limit against oversized JSON payloads / strings / numbers DoS
+        MAX_MESSAGE_LENGTH = 10 * 1024 * 1024  
+        
         for line in stdin:
+            if len(line) > MAX_MESSAGE_LENGTH:
+                _write(stdout, _error(None, PARSE_ERROR, "invalid JSON: message too large"))
+                continue
+                
             line = line.strip()
             if not line:
                 continue
